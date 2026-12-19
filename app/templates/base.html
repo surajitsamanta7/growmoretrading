@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Growmoretrading: an educational paper-trading and order management workspace.">
+  <title>{{ title }} | growmoretrading</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/common.js" defer></script>
+  <script src="/static/{{ page }}.js" defer></script>
+</head>
+<body data-page="{{ page }}" data-ai-provider="{{ ai_provider }}" data-market-provider="{{ market_provider }}">
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Growmoretrading home"><span class="brand-mark">g<span>+</span></span>growmore<span class="brand-light">trading</span></a>
+    <nav aria-label="Main navigation" id="main-nav">
+      <a href="/#company" class="public-link">Company</a><a href="/#platform" class="public-link">Platform</a>
+      <a href="/app" class="private-link" hidden>Workspace</a><a href="/admin" class="admin-link" hidden>Operations</a>
+      <span class="user-chip" id="nav-user" hidden></span>
+      <a href="/login" class="button small secondary public-link">Client login <span aria-hidden="true">&rarr;</span></a>
+      <button id="logout" class="button small secondary private-link" hidden>Sign out</button>
+    </nav>
+  </header>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  {% block content %}{% endblock %}
+  <footer class="site-footer"><span class="brand-footer">growmoretrading</span><span>Educational demo &middot; Paper money only &middot; Not a brokerage</span><a href="/#request">Request access</a></footer>
+</body></html>

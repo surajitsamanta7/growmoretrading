@@ -1,0 +1,19 @@
+[project]
+name = "growmoretrading"
+version = "1.0.0"
+description = "Educational FastAPI paper-trading order management system"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["postgres: requires a dedicated PostgreSQL test database", "integration: external service integration"]
+filterwarnings = ["ignore:.*StarletteDeprecationWarning.*:DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/consumer.py", "app/cli.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true

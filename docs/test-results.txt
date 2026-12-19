@@ -1,0 +1,34 @@
+........................................................................ [ 75%]
+......................ss                                                 [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name                         Stmts   Miss  Cover   Missing
+----------------------------------------------------------
+app/api/admin.py                80     20    75%   21-22, 29-33, 39, 72, 80-81, 86-87, 92-98
+app/api/auth.py                103      6    94%   44, 56, 73, 83, 87, 116
+app/api/onboarding.py           43      2    95%   32-33
+app/api/trading.py              66      1    98%   34
+app/config.py                   76      7    91%   52, 55-56, 62, 64, 66, 68
+app/db.py                       35      2    94%   20, 29
+app/main.py                    149     33    78%   30-31, 35, 52, 66, 79, 88, 90, 106, 110-118, 139, 148-149, 155, 161-165, 167, 169-173
+app/models.py                  140      0   100%
+app/rate_limit.py               41      4    90%   18-19, 32, 45
+app/schemas.py                  71      0   100%
+app/security.py                 84      5    94%   35, 37, 60-61, 89
+app/services/ai.py              18      3    83%   31, 33-34
+app/services/events.py          45      7    84%   16-23, 27-28
+app/services/mail.py            51     11    78%   31-40, 60
+app/services/market.py          93     10    89%   66-69, 75-76, 82-83, 95-96
+app/services/onboarding.py      62      4    94%   18, 23, 36, 69
+app/services/trading.py        171     11    94%   22, 28, 32, 86, 103, 109, 167, 179, 193-194, 203
+app/worker.py                   62     30    52%   25-28, 40-47, 51-55, 58-67, 70-74
+----------------------------------------------------------
+TOTAL                         1390    156    89%
+
+3 empty files skipped.
+Coverage JSON written to file /tmp/gmt-coverage.json
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_trading.py:158: PostgreSQL row-lock concurrency test; SQLite does not support FOR UPDATE.
+SKIPPED [1] tests/test_trading.py:177: PostgreSQL row-lock concurrency test.
+94 passed, 2 skipped in 15.54s

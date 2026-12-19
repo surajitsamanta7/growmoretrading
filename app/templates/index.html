@@ -1,0 +1,36 @@
+{% extends 'base.html' %}{% block content %}
+<main>
+  <section class="hero wrap">
+    <div class="hero-copy"><p class="eyebrow"><span class="dot"></span> YOUR MARKETS. A CLEARER VIEW.</p>
+      <h1>Build confidence.<br><span>Before the market.</span></h1>
+      <p class="hero-description">From your first order to your full portfolio. Explore a connected trading workspace with thoughtful onboarding, transparent orders, and room to learn.</p>
+      <div class="hero-actions"><a class="button" href="#request">Request a demo account <span>&rarr;</span></a><a class="text-link" href="#platform">Explore the workspace &darr;</a></div>
+      <p class="fine-print">A working paper-trading demonstration. No deposits. No real trades.</p>
+    </div>
+    <div class="hero-preview" aria-label="Illustrative trading workspace preview">
+      <div class="preview-top"><span><span class="dot"></span> PORTFOLIO OVERVIEW</span><span class="badge">DEMO</span></div>
+      <p class="muted">Your starting paper balance</p><p class="preview-value">&#8377;10,00,000<span>.00</span></p>
+      <div class="preview-chart" aria-hidden="true"><svg viewBox="0 0 480 130"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#51cf9a" stop-opacity=".3"/><stop offset="100%" stop-color="#51cf9a" stop-opacity="0"/></linearGradient></defs><path d="M0 110 L35 102 L65 112 L95 78 L125 85 L150 62 L180 72 L205 55 L235 66 L267 37 L300 49 L330 24 L360 38 L390 18 L425 24 L455 7 L480 15 L480 130 L0 130Z" fill="url(#fade)"/><path d="M0 110 L35 102 L65 112 L95 78 L125 85 L150 62 L180 72 L205 55 L235 66 L267 37 L300 49 L330 24 L360 38 L390 18 L425 24 L455 7 L480 15" fill="none" stroke="#51cf9a" stroke-width="3"/></svg></div>
+      <div class="preview-row"><span><b>Equities</b><small>A place to start</small></span><span class="positive">Paper execution</span></div>
+      <div class="preview-row"><span><b>Orders &amp; holdings</b><small>One connected view</small></span><span class="badge">ALL IN ONE</span></div>
+      <p class="fine-print">Illustrative graphic, not performance or market data.</p>
+    </div>
+  </section>
+  <section class="trust-strip wrap"><span>ONE WORKSPACE</span><b>Secure onboarding</b><b>Order management</b><b>Portfolio visibility</b><b>Guided learning</b></section>
+  <section class="wrap section" id="company"><div class="section-intro"><p class="eyebrow">MEET GROWMORETRADING</p><h2>A simpler way to understand<br>the whole trading journey.</h2></div><p class="section-text">Growmoretrading is the demo brand for this open-source order management project. It brings account requests, administrator review, paper execution, and portfolio tracking into one experience. This site does not claim a brokerage licence, exchange membership, investment returns, or real identity verification.</p></section>
+  <section class="wrap section stacked" id="platform"><p class="eyebrow">DESIGNED AROUND YOUR WORKFLOW</p><div class="feature-grid">
+    <article class="feature-card"><span class="feature-number">01</span><h3>Start with trust</h3><p>Request access, receive a one-time invitation, and activate your account after a manual demo-profile review.</p></article>
+    <article class="feature-card"><span class="feature-number">02</span><h3>See the full picture</h3><p>Watch changing simulated quotes, place market or limit orders, and follow your order blotter alongside your holdings.</p></article>
+    <article class="feature-card"><span class="feature-number">03</span><h3>Learn as you go</h3><p>Explore order types and settlement concepts with the built-in guide, or an optional AI-powered educational assistant.</p></article>
+  </div></section>
+  <section class="wrap request-section" id="request"><div><p class="eyebrow">YOUR NEXT STEP</p><h2>Your workspace<br>starts here.</h2><p class="muted">Tell us a little about yourself. An administrator will review your request and email the next steps.</p><div class="steps"><p><span>1</span>Request access</p><p><span>2</span>Complete a fictional demo profile</p><p><span>3</span>Activate and explore paper trading</p></div><p class="fine-print">Local development emails appear in Mailpit, not your real inbox. Hosted email delivery requires a configured email provider.</p></div>
+    <form id="request-form" class="card form-card"><h3>Request an account</h3><p class="muted">Already approved? <a href="/login">Sign in instead.</a></p>
+      <label>Full name<input name="full_name" autocomplete="name" minlength="2" maxlength="120" required placeholder="Your name"></label>
+      <div class="form-grid"><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Phone<input name="phone" type="tel" autocomplete="tel" minlength="7" maxlength="30" required placeholder="+91 90000 00000"></label></div>
+      <label>What would you like to explore?<textarea name="message" maxlength="1000" rows="3" placeholder="For example: learning order management and portfolio tracking"></textarea></label>
+      <label class="checkbox"><input name="consent" type="checkbox" required><span>I agree to be contacted about this demo request. I understand this is paper trading, not a real brokerage account.</span></label>
+      <div class="form-message" role="status" hidden></div><button type="submit" class="button full">Send request <span>&rarr;</span></button>
+      <p class="fine-print">Never enter Aadhaar, PAN, bank information, or passwords here.</p>
+    </form>
+  </section>
+</main>{% endblock %}
