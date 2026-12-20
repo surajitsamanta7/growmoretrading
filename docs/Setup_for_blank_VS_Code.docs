@@ -1,0 +1,655 @@
+# Growmoretrading
+## Complete Local Installation & Setup Guide (A–Z)
+
+**Platform:** Windows 10/11  
+**IDE:** Visual Studio Code  
+**Backend:** Python + FastAPI  
+**Database:** PostgreSQL 19  
+**Event Streaming:** Apache Kafka 4.4.0  
+**Cache:** Memurai (Redis-compatible)  
+**Email Testing:** Mailpit  
+**Python Environment:** Virtual Environment (`gmt`)
+
+---
+
+# 1. Project Overview
+
+Growmoretrading is a Python-based backend application that runs locally on Windows.
+
+The local infrastructure includes:
+
+| Software | Purpose |
+|---|---|
+| Python | Backend programming language |
+| FastAPI | Backend API framework |
+| PostgreSQL | Relational database |
+| Apache Kafka | Internal event streaming |
+| Memurai | Redis-compatible caching |
+| Mailpit | Local email testing |
+| Java JDK 21 | Kafka runtime |
+| Alembic | Database migrations |
+| SQLAlchemy | Database ORM |
+| Uvicorn | Application server |
+| VS Code | Development environment |
+
+**Important:** The current market-data configuration uses simulated demo data, not a live third-party stock market feed.
+
+# 2. Install Required Software
+
+Install the following software on your Windows computer.
+
+## 2.1 Python
+
+1. Download Python from https://www.python.org/downloads/
+2. Install a Python version compatible with the project.
+3. Enable Add Python to PATH during installation.
+4. Verify:
+
+```powershell
+python --version
+pip --version
+```
+
+The original development environment used Python 3.14.
+
+## 2.2 Visual Studio Code
+
+Download: https://code.visualstudio.com/
+
+Install these extensions:
+
+- Python
+- Pylance
+- Python Debugger
+
+## 2.3 Java JDK 21
+
+Kafka requires Java.
+
+1. Download Eclipse Temurin JDK 21.
+2. Install it.
+3. Verify:
+
+```powershell
+java --version
+```
+
+Expected version: Java 21.
+
+## 2.4 PostgreSQL 19
+
+Download: https://www.postgresql.org/download/windows/
+
+1. Install PostgreSQL 19.
+2. Remember the PostgreSQL administrator password.
+3. Keep the default port `5432`.
+4. Add the PostgreSQL `bin` directory to Windows PATH if it is not added automatically.
+
+Example:
+
+```text
+C:\Program Files\PostgreSQL\19\bin
+```
+
+Verify:
+
+```powershell
+psql --version
+pg_isready -h 127.0.0.1 -p 5432
+```
+
+## 2.5 Memurai
+
+Memurai provides Redis-compatible functionality on Windows.
+
+Download: https://www.memurai.com/
+
+1. Install Memurai.
+2. Start the Memurai service.
+3. Verify:
+
+```powershell
+memurai-cli ping
+```
+
+Expected:
+
+```text
+PONG
+```
+
+Redis URL used by the project:
+
+```env
+REDIS_URL=redis://127.0.0.1:6379/0
+```
+
+## 2.6 Apache Kafka 4.4.0
+
+Download the Kafka binary distribution from:
+
+https://kafka.apache.org/downloads
+
+The setup used Kafka 4.4.0, Scala 2.13.
+
+1. Extract Kafka to:
+
+```text
+C:\kafka
+```
+
+2. Open:
+
+```text
+C:\kafka\config\server.properties
+```
+
+3. Configure the following properties:
+
+```properties
+advertised.listeners=PLAINTEXT://127.0.0.1:9092
+log.dirs=C:/kafka-data
+num.partitions=3
+```
+
+Keep the KRaft configuration included in the downloaded Kafka distribution.
+
+The setup uses:
+
+- Broker port: `9092`
+- Controller port: `9093`
+- Node ID: `1`
+- Combined broker and controller mode
+
+4. Open PowerShell:
+
+```powershell
+cd C:\kafka
+```
+
+5. Generate a Kafka cluster ID:
+
+```powershell
+$clusterId = & .\bin\windows\kafka-storage.bat random-uuid
+```
+
+6. Format Kafka storage:
+
+```powershell
+.\bin\windows\kafka-storage.bat format --standalone -t $clusterId -c .\config\server.properties
+```
+
+Keep the generated Kafka data directory. Do not format the storage again during normal startup.
+
+7. Start Kafka:
+
+```powershell
+cd C:\kafka
+$env:KAFKA_HEAP_OPTS="-Xmx1G -Xms1G"
+.\bin\windows\kafka-server-start.bat .\config\server.properties
+```
+
+Leave this terminal running.
+
+8. Open another PowerShell window and verify Kafka:
+
+```powershell
+cd C:\kafka
+.\bin\windows\kafka-topics.bat --list --bootstrap-server 127.0.0.1:9092
+```
+
+9. Create the project topic:
+
+```powershell
+.\bin\windows\kafka-topics.bat --create --topic growmoretrading.events.v1 --bootstrap-server 127.0.0.1:9092 --partitions 3 --replication-factor 1
+```
+
+Verify:
+
+```powershell
+.\bin\windows\kafka-topics.bat --list --bootstrap-server 127.0.0.1:9092
+```
+
+Expected topic:
+
+```text
+growmoretrading.events.v1
+```
+
+## 2.7 Mailpit
+
+Download the Windows binary from:
+
+https://mailpit.axllent.org/
+
+1. Extract `mailpit.exe` into:
+
+```text
+C:\mailpit
+```
+
+2. Open PowerShell:
+
+```powershell
+cd C:\mailpit
+.\mailpit.exe
+```
+
+Mailpit addresses:
+
+```text
+SMTP:      127.0.0.1:1025
+Dashboard: http://127.0.0.1:8025
+```
+
+Keep Mailpit running when testing outgoing emails.
+
+Mailpit captures emails locally; it does not deliver them to real Gmail inboxes.
+
+---
+
+# 3. Extract the Growmoretrading Project
+
+1. Download the project ZIP.
+2. Extract it into:
+
+```text
+D:\Projects\growmoretrading
+```
+
+3. Open the folder in VS Code.
+
+The project should contain files and directories similar to:
+
+```text
+growmoretrading/
+│
+├── app/
+│   ├── api/
+│   ├── services/
+│   ├── cli.py
+│   ├── config.py
+│   ├── consumer.py
+│   ├── db.py
+│   ├── main.py
+│   ├── models.py
+│   └── worker.py
+│
+├── migrations/
+├── scripts/
+├── tests/
+├── docs/
+│
+├── .env
+├── .env.example
+├── alembic.ini
+├── README.md
+└── requirements.txt
+```
+
+Use the actual project archive as the source of truth if its contents differ.
+
+# 4. Create and Activate Python Virtual Environment
+
+Open PowerShell in the project directory:
+
+```powershell
+cd D:\Projects\growmoretrading
+```
+
+If the ZIP already includes the `gmt` virtual environment, do not rely on it. Virtual environments should generally be recreated on the new computer.
+
+Create a fresh environment:
+
+```powershell
+python -m venv gmt
+```
+
+Activate it:
+
+```powershell
+.\gmt\Scripts\Activate.ps1
+```
+
+If PowerShell blocks activation, use this for the current terminal session:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\gmt\Scripts\Activate.ps1
+```
+
+Your prompt should begin with:
+
+```text
+(gmt) PS D:\Projects\growmoretrading>
+```
+
+Upgrade pip:
+
+```powershell
+python -m pip install --upgrade pip
+```
+
+Install the project's dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+Verify important packages:
+
+```powershell
+pip list
+```
+
+# 5. Configure PostgreSQL
+
+Open PostgreSQL using an administrator account:
+
+```powershell
+psql -U postgres -h 127.0.0.1 -p 5432
+```
+
+Create the application role:
+
+```sql
+CREATE ROLE gmt WITH LOGIN PASSWORD 'YOUR_DATABASE_PASSWORD';
+```
+
+Create the database:
+
+```sql
+CREATE DATABASE gmt OWNER gmt;
+```
+
+If the role or database already exists, do not create duplicates. Check the existing objects first.
+
+Exit:
+
+```sql
+\q
+```
+
+Test the application database connection:
+
+```powershell
+psql -U gmt -h 127.0.0.1 -p 5432 -d gmt
+```
+
+# 6. Configure the .env File
+
+The project uses `.env` for application configuration.
+
+If `.env` is missing:
+
+1. Copy `.env.example`.
+2. Rename the copy to `.env`.
+3. Fill in your own passwords and secret values.
+
+Example local development configuration:
+
+```env
+APP_ENV=development
+PUBLIC_BASE_URL=http://127.0.0.1:8000
+APP_PORT=8000
+
+APP_SECRET=YOUR_APPLICATION_SECRET
+FIELD_ENCRYPTION_KEY=YOUR_ENCRYPTION_KEY
+SECURE_COOKIES=false
+SESSION_HOURS=12
+
+DATABASE_URL=postgresql+psycopg://gmt:YOUR_URL_ENCODED_PASSWORD@127.0.0.1:5432/gmt
+MIGRATION_DATABASE_URL=
+
+REDIS_URL=redis://127.0.0.1:6379/0
+
+EVENT_BUS=kafka
+RUN_INLINE_WORKER=false
+WORKER_INTERVAL_SECONDS=5
+
+KAFKA_BOOTSTRAP_SERVERS=127.0.0.1:9092
+KAFKA_TOPIC=growmoretrading.events.v1
+KAFKA_SECURITY_PROTOCOL=PLAINTEXT
+KAFKA_SASL_MECHANISM=PLAIN
+KAFKA_SASL_USERNAME=
+KAFKA_SASL_PASSWORD=
+
+EMAIL_BACKEND=smtp
+EMAIL_FROM=Growmoretrading Demo <onboarding@growmoretrading.example>
+SMTP_HOST=127.0.0.1
+SMTP_PORT=1025
+SMTP_USERNAME=
+SMTP_PASSWORD=
+SMTP_STARTTLS=false
+
+RESEND_API_KEY=
+
+BOOTSTRAP_ADMIN_EMAIL=admin@example.com
+BOOTSTRAP_ADMIN_PASSWORD=YOUR_ADMIN_PASSWORD
+
+INITIAL_PAPER_CASH=1000000
+
+MARKET_DATA_PROVIDER=demo
+MARKET_DATA_URL=
+MARKET_DATA_API_KEY=
+QUOTE_MAX_AGE_SECONDS=20
+
+AI_PROVIDER=offline
+OPENAI_API_KEY=
+OPENAI_MODEL=
+AI_DAILY_LIMIT=20
+
+FORWARDED_ALLOW_IPS=127.0.0.1
+```
+
+**Password note:** URL-encode special characters in the PostgreSQL password when placing it inside `DATABASE_URL`. For example, `@` becomes `%40`.
+
+Do not share or commit `.env` to GitHub.
+
+# 7. Run Database Migrations
+
+Ensure PostgreSQL is running.
+
+In the activated project terminal:
+
+```powershell
+cd D:\Projects\growmoretrading
+python -m alembic upgrade head
+```
+
+Successful migration output previously showed:
+
+```text
+Context impl PostgresqlImpl.
+Will assume transactional DDL.
+Running upgrade -> 0001, initial_schema
+```
+
+This creates the required database schema.
+
+# 8. Bootstrap the Application
+
+Run:
+
+```powershell
+python -m app.cli bootstrap
+```
+
+This is the bootstrap command used during the original setup.
+
+Use the configured bootstrap administrator details from `.env`.
+
+# 9. Start All Local Services
+
+Start each service in its own PowerShell window.
+
+| Terminal | Service | Command |
+|---|---|---|
+| 1 | Kafka | Kafka server startup command |
+| 2 | Mailpit | `.\mailpit.exe` |
+| 3 | FastAPI | `python -m uvicorn app.main:app --reload` |
+| 4 | Worker | `python -m app.worker` |
+| 5 | Consumer | `python -m app.consumer` |
+
+Memurai and PostgreSQL should also be running as Windows services.
+
+## Terminal 1: Kafka
+
+```powershell
+cd C:\kafka
+$env:KAFKA_HEAP_OPTS="-Xmx1G -Xms1G"
+.\bin\windows\kafka-server-start.bat .\config\server.properties
+```
+
+## Terminal 2: Mailpit
+
+```powershell
+cd C:\mailpit
+.\mailpit.exe
+```
+
+## Terminal 3: FastAPI
+
+```powershell
+cd D:\Projects\growmoretrading
+.\gmt\Scripts\Activate.ps1
+python -m uvicorn app.main:app --reload
+```
+
+## Terminal 4: Background Worker
+
+```powershell
+cd D:\Projects\growmoretrading
+.\gmt\Scripts\Activate.ps1
+python -m app.worker
+```
+
+## Terminal 5: Kafka Consumer
+
+```powershell
+cd D:\Projects\growmoretrading
+.\gmt\Scripts\Activate.ps1
+python -m app.consumer
+```
+
+Leave long-running processes open. If a process returns to the PowerShell prompt, it has exited and needs investigation.
+
+# 10. Access the Application
+
+Once FastAPI starts successfully:
+
+| Resource | URL |
+|---|---|
+| Application | http://127.0.0.1:8000 |
+| FastAPI Swagger | http://127.0.0.1:8000/docs |
+| Mailpit Inbox | http://127.0.0.1:8025 |
+
+# 11. Understand the Data Architecture
+
+## Market data
+
+The current configuration:
+
+```env
+MARKET_DATA_PROVIDER=demo
+```
+
+means market prices are generated using the application's demo market-data implementation.
+
+It is not connected to a live NSE, BSE, broker or third-party market-data feed.
+
+## Event streaming
+
+The current Kafka topic is:
+
+```text
+growmoretrading.events.v1
+```
+
+The internal event pipeline uses:
+
+```text
+FastAPI
+   ↓
+PostgreSQL Outbox
+   ↓
+Background Worker
+   ↓
+Apache Kafka
+   ↓
+Kafka Consumer
+   ↓
+Application event processing
+```
+
+Kafka is used for application events, not as the source of live market prices.
+
+## Email
+
+The current email configuration:
+
+```env
+SMTP_HOST=127.0.0.1
+SMTP_PORT=1025
+```
+
+sends email to Mailpit.
+
+Open:
+
+```text
+http://127.0.0.1:8025
+```
+
+to inspect captured emails.
+
+To deliver real emails, configure a real SMTP provider separately.
+
+# 12. Common Troubleshooting
+
+| Problem | What to check |
+|---|---|
+| Python command not found | Python PATH and installation |
+| Virtual environment activation blocked | PowerShell execution policy |
+| PostgreSQL connection refused | PostgreSQL service and port 5432 |
+| Kafka does not start | Java installation, KRaft storage and port availability |
+| Kafka connection refused | Kafka broker running on port 9092 |
+| Redis connection refused | Memurai service and port 6379 |
+| Emails not in Gmail | Current SMTP points to Mailpit |
+| Alembic migration error | Database URL, role and database |
+| Worker exits immediately | Inspect worker logs and application implementation |
+| CSRF check failed | Check session cookies, CSRF token and request headers |
+
+# 13. Before Publishing to GitHub
+
+Do not upload:
+
+- `.env`
+- Database passwords
+- Application secrets
+- Encryption keys
+- Gmail App Passwords
+- API keys
+- Local database files
+- Personal test data
+
+Keep `.env.example` with placeholders only.
+
+Check `.gitignore` before committing.
+
+# 14. Quick Startup Checklist for Future Use
+
+After the initial installation, you do not need to reinstall everything every time.
+
+1. Start PostgreSQL.
+2. Start Memurai.
+3. Start Kafka.
+4. Start Mailpit.
+5. Open the Growmoretrading project in VS Code.
+6. Activate `gmt`.
+7. Start FastAPI.
+8. Start the worker.
+9. Start the Kafka consumer.
+10. Open the application at `http://127.0.0.1:8000`.
+
+**Final note:** This guide records the Windows local setup and configuration used during the original installation. For a fresh computer, recreate the virtual environment and install dependencies from the project requirements. Preserve existing Kafka data rather than formatting it again. Check the actual project source and `.env.example` if a later ZIP version changes its commands or configuration.
